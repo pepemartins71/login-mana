@@ -1,0 +1,671 @@
+# Maná - Sistema de Autenticação
+
+Aplicação Next.js 14 com sistema completo de autenticação visual pixel-perfect, incluindo login, cadastro e recuperação de senha.
+
+---
+
+## 🚀 Início Rápido
+
+### **Pré-requisitos**
+
+Antes de iniciar, você precisa configurar as credenciais do Google OAuth:
+
+1. Acesse [Google Cloud Console](https://console.cloud.google.com/)
+2. Crie um projeto ou selecione um existente
+3. Navegue para **APIs & Services → Credentials**
+4. Crie **OAuth 2.0 Client ID** (Web Application)
+5. Configure as **Authorized redirect URIs**:
+   ```
+   http://localhost:3000/api/auth/callback/google
+   ```
+6. Copie o **Client ID** e **Client Secret**
+
+### **Variáveis de Ambiente**
+
+Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+
+```env
+# ============================================
+# GOOGLE OAUTH CREDENTIALS (OBRIGATÓRIO)
+# ============================================
+# Obtenha em: https://console.cloud.google.com/apis/credentials
+GOOGLE_CLIENT_ID=seu_client_id_aqui.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=seu_client_secret_aqui
+
+# ============================================
+# NEXTAUTH CONFIGURATION (OBRIGATÓRIO)
+# ============================================
+# URL base da aplicação (mude para seu domínio em produção)
+NEXTAUTH_URL=http://localhost:3000
+
+# Chave secreta para criptografia de tokens JWT
+# Gere uma nova com: openssl rand -base64 32
+NEXTAUTH_SECRET=wZmsIgMYJpqYStaObmxbt+GUjWkNp6QJ2jksmSEJ+FI=
+```
+
+⚠️ **IMPORTANTE:** Nunca compartilhe ou commit o arquivo `.env` em repositórios públicos!
+
+### **Instalação**
+
+```bash
+npm install
+```
+
+### **Desenvolvimento**
+
+```bash
+npm run dev
+```
+
+Acesse: **http://localhost:3000**
+
+### **Build de Produção**
+
+```bash
+npm run build
+npm start
+```
+
+### **Linting**
+
+```bash
+npm run lint
+```
+
+### **Testes E2E**
+
+```bash
+# Executar todos os testes
+npm run test:e2e
+
+# Ver interface visual do Playwright
+npm run test:e2e:ui
+
+# Executar com navegador visível
+npm run test:e2e:headed
+
+# Ver relatório de testes
+npm run test:e2e:report
+```
+
+---
+
+## 📋 Visão Geral
+
+Sistema de autenticação para o **Maná**, um aplicativo de devocional bíblico que transforma a leitura das Escrituras em uma experiência de comunhão compartilhada.
+
+### **Páginas Implementadas**
+
+#### 1. Login (`/login`)
+- Autenticação de usuários existentes
+- Campos: E-mail, senha
+- Toggle de visibilidade de senha
+- Link para recuperação de senha
+- Integração com Google OAuth
+
+#### 2. Cadastro (`/cadastro`)
+- Criação de nova conta de usuário
+- Campos: Nome completo, e-mail, senha
+- Validação em tempo real
+- Integração com Google OAuth
+
+#### 3. Recuperação de Senha (`/recuperar-senha`)
+- Recuperação de senha via código por e-mail
+- Campo: E-mail
+- Timer de reenvio (59 segundos)
+- Botão de retorno ao login
+
+#### 4. Dashboard (`/dashboard`) ⭐ **NOVO**
+- **Página pós-login** que exibe dados do usuário autenticado
+- **Dados exibidos:**
+  - ✅ Nome completo
+  - ✅ E-mail
+  - ✅ ID do usuário (retornado pelo Google)
+  - ✅ Status de verificação de e-mail (✅ Sim / ❌ Não)
+  - ✅ URL da imagem de perfil
+  - ✅ Foto de perfil (renderizada visualmente - 100x100px circular)
+  - ✅ Objeto JSON completo da sessão (expansível para debug)
+- **Proteção de rota:**
+  - Usa `useSession({ required: true })` do NextAuth
+  - Redireciona automaticamente para `/login` se não autenticado
+  - Mantém usuário no dashboard após login bem-sucedido
+- **Design minimalista:** Interface crua sem estilos complexos (apenas CSS inline)
+- **Botão de logout:** Permite encerrar sessão e voltar para `/login`
+
+---
+
+## 🔐 Fluxo de Autenticação Google
+
+### **Como Funciona**
+
+1. **Usuário acessa** `/login`
+2. **Clica em** "Continuar com Google"
+3. **Popup OAuth abre** com tela de login do Google
+4. **Usuário autentica** com suas credenciais Google
+5. **Redirecionamento automático** para `/dashboard`
+6. **Dashboard exibe** Nome, E-mail e Foto do perfil
+
+### **Diagrama do Fluxo**
+
+```
+┌─────────────┐      ┌──────────────┐      ┌─────────────┐
+│   /login    │─────>│ Google OAuth │─────>│ /dashboard  │
+│  (Botão)    │      │   (Popup)    │      │  (Dados)    │
+└─────────────┘      └──────────────┘      └─────────────┘
+```
+
+### **⚠️ Solução de Problemas (Troubleshooting)**
+
+#### **Problema: Dashboard redireciona de volta para /login**
+
+**Causa:** Proteção de rota está redirecionando antes da sessão ser carregada.
+
+**Solução implementada:**
+- ✅ Usamos `useSession({ required: true, onUnauthenticated() {...} })`
+- ✅ Este hook aguarda a sessão carregar antes de redirecionar
+- ✅ Evita redirecionamento prematuro durante o estado de "loading"
+
+#### **Problema: Mensagem "Carregando..." aparece rapidamente e redireciona**
+
+**Causa:** NextAuth ainda não validou o token JWT.
+
+**Solução:**
+- O hook `useSession` com `required: true` agora espera a validação completa
+- Durante o loading, exibe "Carregando... Verificando autenticação..."
+- Só redireciona se **realmente** não estiver autenticado
+
+#### **Problema: Variável de ambiente não é lida**
+
+**Causa:** Servidor não foi reiniciado após modificar `.env`.
+
+**Solução:**
+```bash
+# Matar servidor (Ctrl+C ou):
+taskkill /F /IM node.exe
+
+# Limpar cache
+rm -rf .next
+
+# Reiniciar
+npm run dev
+```
+
+---
+
+## 🗂️ Estrutura do Projeto
+
+```
+login-mana/
+├── app/                          # Next.js App Router
+│   ├── layout.tsx                # Root layout (fontes + metadata)
+│   ├── page.tsx                  # Homepage (redireciona para /login)
+│   ├── globals.css               # Estilos globais
+│   ├── login/
+│   │   └── page.tsx              # Página de login
+│   ├── cadastro/
+│   │   └── page.tsx              # Página de cadastro
+│   ├── recuperar-senha/
+│   │   └── page.tsx              # Página de recuperação de senha
+│   └── api/
+│       └── auth/
+│           └── [...nextauth]/
+│               └── route.ts      # NextAuth API routes
+├── components/                   # Componentes React reutilizáveis
+│   ├── LeftColumn.tsx            # Coluna esquerda (brand + hero)
+│   ├── AuthLayout.tsx            # Layout wrapper para autenticação
+│   └── GoogleButton.tsx          # Botão OAuth Google
+├── lib/                          # Utilitários e configurações
+│   ├── auth.ts                   # Configuração NextAuth
+│   └── validations.ts            # Validações de formulário
+├── public/                       # Arquivos estáticos
+├── prompts/                      # Referências de design (Paper)
+├── .env                          # Variáveis de ambiente
+├── .gitignore                    # Arquivos ignorados pelo Git
+├── next.config.mjs               # Configuração do Next.js
+├── tsconfig.json                 # Configuração do TypeScript
+├── package.json                  # Dependências e scripts
+└── README.md                     # Esta documentação
+```
+
+---
+
+## 🎨 Sistema de Design
+
+### **Paleta de Cores**
+
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--bg-primary` | `#100D0B` | Fundo escuro principal |
+| `--bg-card` | `#252019` | Fundo do card de formulário |
+| `--border-primary` | `#3A2E26` | Bordas e divisores |
+| `--text-primary` | `#F4EFE6` | Títulos e texto principal |
+| `--text-secondary` | `#8C8276` | Descrições e subtítulos |
+| `--text-muted` | `#C5BDB0` | Labels de formulário |
+| `--text-placeholder` | `#4A3F38` | Placeholder de inputs |
+| `--brand-primary` | `#8A1A31` | Cor da marca (logo, links, CTAs) |
+
+### **Tipografia**
+
+- **Display/Títulos:** Lora (serif) - peso 700
+- **Corpo/Interface:** Geist (sans-serif) - pesos 400, 500, 700
+
+### **Espaçamento**
+
+- **Padding da Coluna Esquerda:** 80px
+- **Padding do Card:** 56px
+- **Gap entre Inputs:** 20px
+- **Altura dos Inputs:** 52px
+- **Altura do Botão Principal:** 56px
+
+### **Efeitos Visuais**
+
+- **Sombra do Card:** `0px 32px 80px rgba(0, 0, 0, 0.5)`
+- **Sombra do Botão:** `0px 8px 24px rgba(107, 18, 38, 0.35)`
+- **Border Radius (Card):** 20px
+- **Border Radius (Input):** 10px
+- **Border Radius (Botão):** 12px
+
+---
+
+## ⚙️ Tecnologias
+
+- **Framework:** Next.js 14 (App Router)
+- **Linguagem:** TypeScript 5.7
+- **Autenticação:** NextAuth v4
+- **Estilização:** CSS Modules + CSS Custom Properties
+- **Fontes:** Next.js Font Optimization (Google Fonts)
+- **Linting:** ESLint + eslint-config-next
+
+---
+
+## 🔐 Configuração de Autenticação
+
+### **NextAuth - Google OAuth**
+
+O projeto está configurado para usar autenticação Google OAuth via NextAuth.
+
+#### **Variáveis de Ambiente**
+
+Edite o arquivo `.env`:
+
+```bash
+# Credenciais do Google Cloud Console
+GOOGLE_CLIENT_ID=seu_client_id_aqui
+GOOGLE_CLIENT_SECRET=seu_client_secret_aqui
+
+# NextAuth (já configurado)
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=wZmsIgMYJpqYStaObmxbt+GUjWkNp6QJ2jksmSEJ+FI=
+```
+
+#### **Obtendo Credenciais do Google**
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/)
+2. Crie um novo projeto ou selecione um existente
+3. Navegue para **APIs & Services** → **Credentials**
+4. Crie um **OAuth 2.0 Client ID**:
+   - Tipo de aplicação: Web application
+   - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google`
+5. Copie o **Client ID** e **Client Secret** para o `.env`
+
+---
+
+## 🔐 Login com Google - Funcionamento
+
+### **Como Funciona**
+
+O botão "Continuar com Google" implementa autenticação OAuth 2.0 via NextAuth, proporcionando uma experiência segura e fluida.
+
+#### **Fluxo de Autenticação**
+
+1. **Clique no Botão:** Usuário clica em "Continuar com Google" na página de login
+2. **Popup OAuth:** Uma janela popup do Google abre automaticamente solicitando permissões
+3. **Autenticação:** Usuário seleciona sua conta Google e autoriza o aplicativo
+4. **Permanência na Tela:** Após autenticação bem-sucedida, o usuário **permanece na página de login**
+5. **Captura de Dados:** Os dados do usuário são capturados e exibidos no console do navegador
+
+#### **Dados Capturados**
+
+Após autenticação bem-sucedida, o seguinte objeto é exibido no console:
+
+```javascript
+{
+  id: "12345678901234567890",           // ID único do usuário no Google
+  nome: "Maria Silva",                   // Nome completo
+  email: "maria@exemplo.com",            // Endereço de e-mail
+  url_imagem: "https://lh3.google...",  // URL da foto de perfil
+  email_verified: true                   // Status de verificação do e-mail (informação adicional)
+}
+```
+
+**Campo adicional `email_verified`:** Indica se o e-mail foi verificado pelo Google, importante para validação de segurança.
+
+### **Configuração Necessária**
+
+#### **Variáveis de Ambiente**
+
+As seguintes variáveis devem estar configuradas no arquivo `.env`:
+
+```bash
+# Credenciais OAuth do Google Cloud Console
+GOOGLE_CLIENT_ID=seu_client_id_aqui.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=seu_client_secret_aqui
+
+# Configuração NextAuth
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=wZmsIgMYJpqYStaObmxbt+GUjWkNp6QJ2jksmSEJ+FI=
+```
+
+> ⚠️ **Segurança:** Nunca exponha suas credenciais em repositórios públicos. Use `.env.local` ou serviços de secrets management em produção.
+
+### **Como Rodar Localmente**
+
+1. **Certifique-se de ter as credenciais configuradas** no arquivo `.env`
+2. **Inicie o servidor de desenvolvimento:**
+   ```bash
+   npm run dev
+   ```
+3. **Acesse:** http://localhost:3000/login
+4. **Clique em "Continuar com Google"**
+5. **Abra o Console do Navegador** (F12 → Console) para ver os dados capturados
+
+### **Tratamento de Erros**
+
+A implementação cobre os seguintes cenários:
+
+| Cenário | Comportamento |
+|---------|---------------|
+| **Popup fechado sem login** | Nenhuma ação ocorre, usuário permanece na tela de login |
+| **Credenciais OAuth inválidas** | Redireciona para `/login?error=Configuration` e exibe erro no console |
+| **Falha de comunicação com Google** | Redireciona para `/login?error=OAuthCallback` |
+| **Token inválido/expirado** | NextAuth invalida sessão automaticamente |
+
+### **Arquivos Modificados**
+
+Para implementar esta funcionalidade, os seguintes arquivos foram configurados:
+
+- **[lib/auth.ts](lib/auth.ts)** - Configuração dos callbacks NextAuth (signIn, jwt, session, redirect)
+- **[components/GoogleButton.tsx](components/GoogleButton.tsx)** - Lógica de captura e exibição de dados no console
+- **[components/Providers.tsx](components/Providers.tsx)** - Wrapper do SessionProvider para contexto NextAuth
+- **[app/layout.tsx](app/layout.tsx)** - Layout raiz envolvido pelo Providers
+- **[app/api/auth/[...nextauth]/route.ts](app/api/auth/[...nextauth]/route.ts)** - Endpoint de API NextAuth
+
+---
+
+## 🧪 Testes E2E (Playwright)
+
+### **Executar Testes**
+
+```bash
+# Executar todos os testes E2E
+npm run test:e2e
+
+# Executar com interface visual
+npm run test:e2e:ui
+
+# Executar em modo headed (ver navegador)
+npm run test:e2e:headed
+
+# Ver relatório dos testes
+npm run test:e2e:report
+```
+
+### **Cobertura de Testes**
+
+Os testes E2E cobrem os seguintes cenários:
+
+| Teste | Descrição |
+|-------|-----------|
+| **Renderização sem erros** | Verifica que a página carrega sem erros no console |
+| **Botão Google visível** | Valida renderização do botão "Continuar com Google" |
+| **Acessibilidade** | Confirma atributos ARIA e semântica HTML |
+| **Fluxo de autenticação** | Testa que o clique inicia o OAuth (popup ou redirecionamento) |
+| **Tratamento de erros** | Valida comportamento em cenários de erro |
+| **SessionProvider** | Garante ausência de erros de contexto NextAuth |
+| **Variáveis de ambiente** | Verifica que Google Provider está configurado |
+
+---
+
+## ✨ Funcionalidades
+
+### **Validação de Formulários**
+
+- ✅ Validação em tempo real (blur/input)
+- ✅ Validação de formato de e-mail
+- ✅ Validação de senha (mínimo 8 caracteres)
+- ✅ Mensagens de erro personalizadas
+- ✅ Estados visuais de erro
+- ✅ Foco automático no primeiro erro
+
+### **Experiência de Usuário**
+
+- ✅ Toggle de visibilidade de senha
+- ✅ Estados hover em elementos interativos
+- ✅ Transições e animações suaves
+- ✅ Mensagens de sucesso após envio
+- ✅ Timer de reenvio (recuperação de senha)
+- ✅ Navegação fluida entre páginas (SPA)
+
+### **Acessibilidade**
+
+- ✅ HTML semântico
+- ✅ Labels e roles ARIA
+- ✅ Navegação por teclado
+- ✅ Indicadores focus-visible
+- ✅ Suporte a motion reduzido
+- ✅ Atributos autocomplete adequados
+
+### **Design Responsivo**
+
+- ✅ Desktop-first (base 1440px)
+- ✅ Tablet (1024px - layout em coluna única)
+- ✅ Mobile (600px - espaçamento otimizado)
+
+---
+
+## 🧩 Componentes Principais
+
+### **LeftColumn**
+
+Coluna esquerda reutilizável com logo da marca e conteúdo hero.
+
+```typescript
+<LeftColumn
+  headline="Bem-vindo de volta."
+  description="Continue sua jornada devocional."
+/>
+```
+
+### **AuthLayout**
+
+Layout wrapper para páginas de autenticação com variantes de background.
+
+```typescript
+<AuthLayout variant="login" leftColumn={<LeftColumn {...props} />}>
+  {/* Conteúdo do formulário */}
+</AuthLayout>
+```
+
+### **GoogleButton**
+
+Botão de autenticação Google integrado ao NextAuth.
+
+```typescript
+<GoogleButton />
+// Dispara signIn('google') automaticamente
+```
+
+---
+
+## 📱 Responsividade
+
+### **Breakpoints**
+
+| Resolução | Layout | Características |
+|-----------|--------|-----------------|
+| > 1024px | Duas colunas | Layout desktop original |
+| 768px - 1024px | Coluna única | Seções empilhadas verticalmente |
+| < 600px | Mobile | Padding reduzido, tipografia menor |
+
+---
+
+## 🔧 Scripts Disponíveis
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run dev` | Inicia servidor de desenvolvimento |
+| `npm run build` | Cria build de produção |
+| `npm start` | Executa build de produção |
+| `npm run lint` | Executa ESLint |
+
+---
+
+## 🌐 Navegação
+
+### **Fluxo de Autenticação**
+
+```
+/ (Homepage)
+  ↓ (redireciona automaticamente)
+/login
+  ├─→ /cadastro (link "Criar conta")
+  ├─→ /recuperar-senha (link "Esqueceu sua senha?")
+  └─→ OAuth Google
+
+/cadastro
+  ├─→ /login (link "Entrar")
+  └─→ OAuth Google
+
+/recuperar-senha
+  └─→ /login (botão "Voltar para o login")
+```
+
+---
+
+## 🎯 Validações Implementadas
+
+### **Email**
+
+- Regex: `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`
+- Mensagem de erro: "Por favor, insira um e-mail válido"
+
+### **Senha**
+
+- Comprimento mínimo: 8 caracteres
+- Mensagem de erro: "A senha deve ter pelo menos 8 caracteres"
+
+### **Campos Obrigatórios**
+
+- Mensagem de erro: "Este campo é obrigatório"
+
+---
+
+## 🚀 Deploy
+
+### **Recomendação: Vercel**
+
+O Next.js é otimizado para deploy na [Vercel](https://vercel.com):
+
+1. Faça push do código para GitHub/GitLab/Bitbucket
+2. Importe o projeto na Vercel
+3. Configure as variáveis de ambiente (`.env`)
+4. Deploy automático!
+
+### **Outras Plataformas**
+
+- **Netlify:** Suporta Next.js via plugin
+- **AWS Amplify:** Deploy direto do Git
+- **Docker:** Use `Dockerfile` com Node.js 18+
+
+---
+
+## 🐛 Suporte a Navegadores
+
+- **Chrome/Edge:** 90+
+- **Firefox:** 88+
+- **Safari:** 14+
+- **Mobile:** iOS Safari 14+, Chrome Android 90+
+
+---
+
+## 📝 Notas Importantes
+
+### **Imagens de Fundo**
+
+As imagens de fundo das páginas atualmente usam URLs do CDN do Paper:
+
+```
+https://workers.paper.design/file-assets/01KKYXMY3NXV5P8ND9FQE05WPT/...
+```
+
+**Para produção:** Baixe as imagens e hospede em `public/images/` para melhor performance.
+
+### **Segurança**
+
+⚠️ **Este é um frontend de referência.** Para produção, implemente:
+
+- Validação server-side
+- Criptografia HTTPS/TLS
+- Proteção CSRF
+- Rate limiting
+- Fluxo de verificação de e-mail
+- Hash seguro de senha (bcrypt/Argon2)
+
+---
+
+## 📖 Documentação Adicional
+
+- **[MIGRATION.md](./MIGRATION.md)** - Documentação técnica da migração HTML → Next.js
+- **[IMPLEMENTATION-SUMMARY.md](./IMPLEMENTATION-SUMMARY.md)** - Resumo da implementação do design
+- **[prompts/](./prompts/)** - Referências de design do Paper
+
+---
+
+## 🤝 Desenvolvimento
+
+### **Estrutura de Código**
+
+- **Componentes:** Client Components (`'use client'`)
+- **Estilos:** CSS global + classes utilitárias
+- **State Management:** React useState (local)
+- **Validação:** Funções puras em `lib/validations.ts`
+- **Tipos:** TypeScript interfaces exportadas
+
+### **Padrões de Código**
+
+- ESLint config Next.js
+- TypeScript strict mode
+- Componentes funcionais
+- Props tipadas com interfaces
+- CSS custom properties para tokens de design
+
+---
+
+## 📊 Performance
+
+### **Otimizações Implementadas**
+
+- ✅ Fontes auto-hospedadas (next/font)
+- ✅ Zero layout shift
+- ✅ Code splitting automático (Next.js)
+- ✅ Imagens otimizadas (quando usando next/image)
+- ✅ CSS minificado em produção
+- ✅ JavaScript minificado em produção
+
+### **Tamanhos (Build de Produção)**
+
+- **Homepage:** ~87KB (First Load JS)
+- **Login:** ~106KB (First Load JS)
+- **Cadastro:** ~106KB (First Load JS)
+- **Recuperar Senha:** ~96KB (First Load JS)
+
+---
+
+## 📄 Licença
+
+Especificações de design © Projeto Maná
+Código de implementação fornecido como está para uso no projeto.
+
+---
+
+**Construído com Next.js 14 + TypeScript. Projetado para devoção.** 🙏

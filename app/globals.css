@@ -1,0 +1,669 @@
+/**
+ * Maná - Design System & Styles
+ * Pixel-perfect implementation of the cadastro (sign-up) screen
+ */
+
+/* ============================================
+   CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================ */
+:root {
+  /* Color Palette */
+  --bg-primary: #100D0B;
+  --bg-card: #252019;
+  --border-primary: #3A2E26;
+  --text-primary: #F4EFE6;
+  --text-secondary: #8C8276;
+  --text-muted: #C5BDB0;
+  --text-placeholder: #4A3F38;
+  --brand-primary: #8A1A31;
+
+  /* Gradients */
+  --gradient-button: linear-gradient(135deg,
+      oklab(41.8% 0.141 0.039) 0%,
+      oklab(34.9% 0.118 0.030) 100%);
+
+  /* Shadows */
+  --shadow-card: 0px 32px 80px rgba(0, 0, 0, 0.5);
+  --shadow-button: 0px 8px 24px rgba(107, 18, 38, 0.35);
+
+  /* Typography */
+  --font-display: var(--font-display), "Lora", serif;
+  --font-body: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+
+  /* Spacing */
+  --spacing-card-padding: 56px;
+  --spacing-left-padding: 80px;
+  --spacing-input-gap: 20px;
+  --spacing-before-cta: 28px;
+  --spacing-after-cta: 24px;
+
+  /* Sizes */
+  --input-height: 52px;
+  --button-primary-height: 56px;
+  --button-secondary-height: 52px;
+  --border-radius-card: 20px;
+  --border-radius-input: 10px;
+  --border-radius-button: 12px;
+  --border-width: 1.5px;
+}
+
+/* ============================================
+   GLOBAL RESET & BASE STYLES
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ============================================
+   LAYOUT - PAGE CONTAINER
+   ============================================ */
+.page-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ============================================
+   LEFT COLUMN
+   ============================================ */
+.left-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 640px;
+  flex-shrink: 0;
+  padding: var(--spacing-left-padding);
+  background-color: var(--bg-primary);
+}
+
+.left-content {
+  max-width: 480px;
+}
+
+.brand-logo {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+}
+
+.hero-headline {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-top: 32px;
+}
+
+.hero-description {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-top: 20px;
+  max-width: 420px;
+}
+
+.decorative-divider {
+  width: 48px;
+  height: 2px;
+  background-color: var(--brand-primary);
+  margin-top: 48px;
+}
+
+/* ============================================
+   RIGHT COLUMN
+   ============================================ */
+.right-column {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 800px;
+  flex-shrink: 0;
+  padding: 40px;
+  background: url('https://workers.paper.design/file-assets/01KKYXMY3NXV5P8ND9FQE05WPT/01KKZ5RG6EC7CCF7SFH2JARKHM.jpg') center/cover;
+}
+
+/* ============================================
+   FORM CARD
+   ============================================ */
+.form-card {
+  width: 480px;
+  max-width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--border-radius-card);
+  padding: var(--spacing-card-padding);
+  box-shadow: var(--shadow-card);
+}
+
+.card-header {
+  margin-bottom: 20px;
+}
+
+.card-header h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  color: var(--text-primary);
+}
+
+.card-header p {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* ============================================
+   FORM STYLES
+   ============================================ */
+.signup-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Input Groups */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--spacing-input-gap);
+}
+
+.input-group:first-of-type {
+  margin-top: 0;
+}
+
+.input-group label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* Text Inputs */
+.input-group input[type="text"],
+.input-group input[type="email"],
+.input-group input[type="password"] {
+  width: 100%;
+  height: var(--input-height);
+  padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  border: var(--border-width) solid var(--border-primary);
+  border-radius: var(--border-radius-input);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-group input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(138, 26, 49, 0.1);
+}
+
+.input-group input:hover:not(:focus) {
+  border-color: #4A3F38;
+}
+
+/* Input with Icon (Password) */
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon input {
+  padding-right: 48px;
+}
+
+.input-icon {
+  position: absolute;
+  right: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--text-placeholder);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Error States */
+.input-group input.error {
+  border-color: #D32F2F;
+}
+
+.input-group input.error:focus {
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+}
+
+.error-message {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  color: #D32F2F;
+}
+
+/* Success Message */
+.success-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 0;
+}
+
+.success-message svg {
+  margin-bottom: 24px;
+}
+
+.success-message h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.success-message p {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+/* Primary CTA Button */
+.btn-primary {
+  width: 100%;
+  height: var(--button-primary-height);
+  margin-top: var(--spacing-before-cta);
+  padding: 0 24px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 20px;
+  color: var(--text-primary);
+  background: var(--gradient-button);
+  border: none;
+  border-radius: var(--border-radius-button);
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0px 12px 32px rgba(107, 18, 38, 0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Social Login Button */
+.btn-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--button-secondary-height);
+  margin-top: var(--spacing-after-cta);
+  padding: 0 24px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: var(--border-width) solid var(--border-primary);
+  border-radius: var(--border-radius-button);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-social:hover {
+  border-color: #4A3F38;
+  background-color: rgba(58, 46, 38, 0.3);
+}
+
+.btn-social:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   DIVIDER WITH TEXT
+   ============================================ */
+.divider-with-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--spacing-after-cta);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-placeholder);
+}
+
+.divider-with-text::before,
+.divider-with-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-primary);
+}
+
+/* ============================================
+   FORM FOOTER
+   ============================================ */
+.form-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-placeholder);
+}
+
+.form-footer a {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-position: from-font;
+  transition: color 0.2s ease;
+}
+
+.form-footer a:hover {
+  color: #A61F3A;
+}
+
+.form-footer a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ============================================
+   LOGIN PAGE SPECIFIC STYLES
+   ============================================ */
+
+/* Background image específica para login */
+.right-column-login {
+  background-image: url('https://workers.paper.design/file-assets/01KKYXMY3NXV5P8ND9FQE05WPT/01KKZ8FSQF5KGHZ2ACQ9ZAXCZ3.jpg');
+}
+
+/* Label with Link (para "Senha" + "Esqueceu sua senha?") */
+.label-with-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.label-with-link label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+.forgot-password-link {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-position: from-font;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-link:hover {
+  color: #A61F3A;
+}
+
+.forgot-password-link:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ============================================
+   FORGOT PASSWORD PAGE SPECIFIC STYLES
+   ============================================ */
+
+/* Divisor com contador de tempo */
+.divider-with-timer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: var(--spacing-after-cta);
+  margin-bottom: var(--spacing-after-cta);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-placeholder);
+}
+
+.divider-with-timer::before,
+.divider-with-timer::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-primary);
+}
+
+.divider-with-timer span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Botão secundário simples (sem ícone, apenas texto) */
+.btn-secondary-simple {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--button-secondary-height);
+  margin-top: var(--spacing-after-cta);
+  margin-bottom: var(--spacing-after-cta);
+  padding: 0 24px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: var(--border-width) solid var(--border-primary);
+  border-radius: var(--border-radius-button);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-secondary-simple:hover {
+  border-color: #4A3F38;
+  background-color: rgba(58, 46, 38, 0.3);
+  color: var(--text-primary);
+}
+
+.btn-secondary-simple:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary-simple:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 1024px) {
+  .page-container {
+    flex-direction: column;
+  }
+
+  .left-column {
+    width: 100%;
+    padding: 60px 40px;
+  }
+
+  .left-content {
+    max-width: 100%;
+  }
+
+  .hero-headline {
+    font-size: 40px;
+  }
+
+  .right-column {
+    width: 100%;
+    min-height: 600px;
+    padding: 60px 20px;
+  }
+
+  .form-card {
+    width: 100%;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 600px) {
+  .left-column {
+    padding: 40px 24px;
+  }
+
+  .hero-headline {
+    font-size: 32px;
+  }
+
+  .hero-description {
+    font-size: 16px;
+  }
+
+  .right-column {
+    padding: 40px 20px;
+  }
+
+  .form-card {
+    padding: 40px 32px;
+  }
+
+  .card-header h2 {
+    font-size: 24px;
+  }
+
+  .btn-primary,
+  .btn-social {
+    font-size: 15px;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY ENHANCEMENTS
+   ============================================ */
+
+/* Focus visible styles for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Remove focus outline for mouse users */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   CONFIRMATION MESSAGE (Recuperar Senha)
+   ============================================ */
+.confirmation-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(138, 26, 49, 0.1);
+  border: 1.5px solid var(--brand-primary);
+  border-radius: var(--border-radius-input);
+  margin-bottom: 20px;
+}
+
+.confirmation-message svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.confirmation-message p {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.confirmation-message strong {
+  color: var(--text-primary);
+}
+
+/* ============================================
+   BUTTON DISABLED STATE
+   ============================================ */
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: var(--gradient-button);
+}
